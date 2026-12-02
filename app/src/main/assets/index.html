@@ -1,0 +1,142 @@
+<!DOCTYPE html><html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#081426"><title>MediaRadar</title>
+<style>
+:root{--bg:#081426;--panel:#101F35;--btn:#2F80ED;--tx:#EAF2FF;--bt:#fff;--th:#17345D;--sel:#2563EB}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px system-ui,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+header{padding:10px 12px;background:var(--panel);position:sticky;top:0;z-index:3;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+h1{font-size:17px;margin:0 6px 0 0}button,select,input,textarea{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--th);border-radius:10px;padding:9px 12px}
+button{background:var(--btn);color:var(--bt);border:0;cursor:pointer}button.g{background:var(--th)}button:disabled{opacity:.5}
+#st{flex-basis:100%;font-size:12px;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+nav{display:flex;gap:6px;padding:10px 12px 0}nav button{background:var(--panel);flex:1}nav button.on{background:var(--sel);color:var(--bt)}
+main{padding:12px 12px 60px;max-width:900px;margin:auto}section{display:none}section.on{display:block}
+.card{background:var(--panel);border-radius:12px;padding:11px 12px;margin-bottom:10px}.m{font-size:12px;opacity:.7;margin-bottom:4px}
+.card a{color:var(--btn);font-weight:600;font-size:16px;line-height:1.3;display:block;text-decoration:underline;word-break:break-word}.card a:visited{opacity:.75}
+.sn{font-size:13px;opacity:.8;margin:6px 0 0}.ac{display:flex;gap:8px;margin-top:9px}.ac button{padding:7px 12px}
+#lg{height:120px;overflow:auto;background:var(--panel);border-radius:12px;padding:8px 10px;font:11.5px ui-monospace,Consolas,monospace;margin-top:8px;white-space:pre-wrap}
+.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}.f label{display:flex;flex-direction:column;gap:5px;font-size:13px}.f label.c{flex-direction:row;align-items:center;gap:9px}
+.f textarea{min-height:90px}.f input[type=checkbox]{width:20px;height:20px}h2{font-size:15px;margin:22px 0 8px}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+#pj{width:100%;height:110px;font:11.5px ui-monospace,Consolas,monospace}#flt{width:100%;margin-bottom:10px}
+</style></head><body>
+<header><h1>📡 MediaRadar 1.3.5</h1><button id="run"></button><button id="mon"></button><button class="g" id="clr"></button><span id="st"></span></header>
+<nav><button id="t0" class="on"></button><button id="t1"></button></nav>
+<main>
+<section id="s0" class="on"><input id="flt"><div id="ls"></div><div id="lg"></div></section>
+<section id="s1"><div class="f" id="fm"></div>
+<div class="row"><button id="sv"></button><button class="g" id="tt"></button><span id="msg"></span></div>
+<h2 id="h_pr"></h2><div class="row"><label class="row" style="margin:0"><input type="checkbox" id="nosec" checked><span id="l_nosec"></span></label></div>
+<div class="row"><button id="ex"></button><button class="g" id="cp"></button><label class="row" style="margin:0"><button class="g" type="button" id="imb"></button><input type="file" id="imf" accept=".json,application/json" hidden></label><button class="g" id="ip"></button></div>
+<textarea id="pj" spellcheck="false"></textarea><div id="pm" style="font-size:12px;opacity:.8;margin-top:4px"></div>
+</section></main>
+<script>
+const $=i=>document.getElementById(i);
+const TH={Dark:["#081426","#101F35","#2F80ED","#EAF2FF","#fff","#17345D","#2563EB"],Light:["#F3F6FA","#FFFFFF","#2563EB","#172033","#fff","#DCE7F5","#B8D4FF"],Blue:["#071B33","#0D2A4D","#1687FF","#F0F7FF","#fff","#124E89","#1677D2"],Green:["#071E18","#0D3026","#18A66A","#EDFFF8","#fff","#155B45","#168C5B"],Purple:["#1A102C","#291A43","#8B5CF6","#F7F1FF","#fff","#503178","#7046C8"],Black:["#000","#151515","#3B82F6","#fff","#fff","#292929","#1D4ED8"]};
+const I={run:["Бир марта қидириш","Поиск один раз"],mon:["Мониторингни бошлаш","Запустить мониторинг"],stop:["Мониторингни тўхтатиш","Остановить мониторинг"],clr:["Тозалаш","Очистить"],radar:["Радар","Радар"],set:["Созламалар","Настройки"],flt:["Филтр…","Фильтр…"],save:["Сақлаш","Сохранить"],ttg:["Telegram синов","Тест Telegram"],saved:["Сақланди","Сохранено"],sure:["Барча хабарлар ўчирилсинми?","Удалить все новости?"],open:["Очиш","Открыть"],copy:["Нусха","Копия"],prof:["Профил","Профиль"],nosec:["Токен ва калитларни қўшмаслик","Не включать токен и ключи"],exf:["⬇ Профилни экспорт (файл)","⬇ Экспорт профиля (файл)"],exc:["Нусхалаш","Копировать"],imf:["⬆ Файлдан импорт","⬆ Импорт из файла"],imp:["Матндан импорт","Импорт из текста"],none:["Ҳали хабар йўқ. «Бир марта қидириш»ни босинг.","Пока нет новостей. Нажмите «Поиск один раз»."]};
+const DEF={ui_language:"uz",profile:"Шахсий профиль",telegram_bot_token:"",telegram_chat_id:"",country:"uz",language:"ru",lookback_hours:48,interval_minutes:60,results_per_query:20,keywords:[],telegram_channels_enabled:true,telegram_channels:[],theme_name:"Dark",cors_proxies:["/?url={url}"]};
+const SECRET=["telegram_bot_token","telegram_chat_id"];
+const FD=[["profile","t","Профил номи","Название профиля"],["keywords","l","Калит сўзлар (ҳар қаторда биттадан)","Ключевые слова (по одному в строке)"],["language","t","Қидирув тиллари (ru,uz,en)","Языки поиска (ru,uz,en)"],["country","t","Мамлакат коди (uz)","Код страны (uz)"],["lookback_hours","n","Неча соат орқага","Глубина поиска, часов"],["interval_minutes","n","Текшириш оралиғи, дақиқа","Интервал проверки, мин"],["results_per_query","n","Натижа сони (сўровга)","Результатов на запрос"],["telegram_bot_token","p","Telegram бот токени","Токен Telegram-бота"],["telegram_chat_id","t","Telegram chat ID","Telegram chat ID"],["telegram_channels_enabled","b","Очиқ Telegram каналларни ўқиш","Читать публичные Telegram-каналы"],["telegram_channels","l","Telegram каналлар (@kanal ёки t.me/…)","Telegram-каналы (@канал или t.me/…)"],["theme_name","th","Мавзу","Тема"],["ui_language","u","Интерфейс тили","Язык интерфейса"]];
+// ---- хотира (localStorage бўлмаса — вақтинчалик) ----
+const mem={};const store={get(k){try{return localStorage.getItem(k)}catch(e){return mem[k]??null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){mem[k]=v}}};
+let S={...DEF,...JSON.parse(store.get("mr_settings")||"{}")};S.cors_proxies=(S.cors_proxies||[]).filter(p=>!/corsproxy\.io|allorigins|codetabs|mediaradar\.yakubumar|noisy-dust/.test(p));if(!S.cors_proxies.length)S.cors_proxies=["/?url={url}"];let NEWS=JSON.parse(store.get("mr_news")||"[]"),LOG=[],busy=false,timer=null,stopFlag=false,dirty=false,status="",wl=null;
+const L=()=>S.ui_language=="ru"?1:0,t=k=>I[k][L()];
+const persist=()=>{store.set("mr_settings",JSON.stringify(S));store.set("mr_news",JSON.stringify(NEWS))};
+function log(m){const d=new Date().toLocaleTimeString("ru-RU",{timeZone:"Asia/Tashkent"});LOG.push(`[${d}] ${m}`);if(LOG.length>200)LOG.shift();status=m;paint()}
+// ---- сана ва ёрдамчилар ----
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const host=u=>{try{return new URL(u).hostname}catch(e){return ""}};
+function parseDate(v){if(!v)return null;const x=String(v).trim(),lw=x.toLowerCase();
+const U={minute:1/60,minutes:1/60,"минут":1/60,hour:1,hours:1,"час":1,"часа":1,day:24,days:24,"день":24,"дня":24};
+const m=lw.match(/(\d+)\s+([a-zа-яё]+)/);if(m&&/ago|назад/.test(lw)&&U[m[2]]!=null)return new Date(Date.now()-(+m[1])*U[m[2]]*3600e3);
+let g=x.match(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})Z$/);if(g)return new Date(Date.UTC(+g[1],g[2]-1,+g[3],+g[4],+g[5],+g[6]));
+const d=new Date(x);return isNaN(d)?null:d}
+const fmt=v=>{const d=parseDate(v);if(!d)return v||"";return new Intl.DateTimeFormat("ru-RU",{timeZone:"Asia/Tashkent",day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}).format(d).replace(",","")};
+const langs=v=>{const r=[];String(v||"").replace(/;/g,",").split(",").forEach(c=>{c=c.trim().toLowerCase();if(c&&!r.includes(c)&&r.length<3)r.push(c)});return r.length?r:["ru"]};
+const mk=(title,url,source,snippet,pub,query)=>{title=(title||"").trim();url=(url||"").trim();if(!title||!url)return null;const d=parseDate(pub);return{url,title,source:source||host(url),snippet:snippet||"",published_at:d?d.toISOString():(pub||""),query}};
+const fresh=(a)=>{const c=Date.now()-S.lookback_hours*3600e3;return a.filter(x=>{const d=parseDate(x.published_at);return !d||d.getTime()>=c})};
+// ---- тармоқ ----
+const NAT=!!(window.Android&&window.Android.http),pend={};let nid=0;
+window.__nat=(id,st,tx)=>{const c=pend[id];delete pend[id];c&&c({st,tx})};
+function nhttp(m,u,b,ct){return new Promise((res,rej)=>{const id="r"+(++nid),to=setTimeout(()=>{delete pend[id];rej(new Error("вақт тугади"))},45000);pend[id]=r=>{clearTimeout(to);res(r)};window.Android.http(id,m,u,b||"",ct||"")})}
+let okProxy=null;
+function tmo(ms){const c=new AbortController();setTimeout(()=>c.abort(),ms);return c.signal}
+async function fget(url){if(NAT){const r=await nhttp("GET",url);if(r.st>=200&&r.st<300)return r.tx;throw new Error(r.st?"HTTP "+r.st+" "+r.tx.replace(/\s+/g," ").slice(0,70):r.tx)}const lbl=p=>p?(p[0]=="/"?"ўз Worker":p.split("/")[2]):"тўғридан-тўғри",list=[];[okProxy,...S.cors_proxies,""].forEach(x=>{if(x!=null&&!list.includes(x))list.push(x)});const errs=[];
+for(const p of list){try{const u=p?p.replace("{url}",encodeURIComponent(url)):url;const r=await fetch(u,{signal:tmo(p?15000:6000),referrerPolicy:"no-referrer"});const tx=await r.text();if(!r.ok){const e=new Error("HTTP "+r.status+" "+tx.replace(/\s+/g," ").slice(0,70));e.st=r.status;throw e}if(p){if(okProxy!=p)log("Прокси ишлади: "+lbl(p));okProxy=p}return tx}catch(e){errs.push(lbl(p)+": "+(e.name=="AbortError"?"вақт тугади":e.message));if(e.st==429)break}}
+throw new Error("Уланиб бўлмади — "+errs.join("; "))}
+async function gnews(q){let out=[];const seen=new Set(),cc=(S.country||"US").toUpperCase();
+for(const lg of langs(S.language)){const u="https://news.google.com/rss/search?"+new URLSearchParams({q,hl:lg,gl:cc,ceid:cc+":"+lg});
+const doc=new DOMParser().parseFromString(await fget(u),"text/xml");
+doc.querySelectorAll("item").forEach(n=>{const g=s=>(n.querySelector(s)?.textContent||"").trim(),link=g("link"),a=mk(g("title"),link,g("source")||host(link),g("description").replace(/<[^>]+>/g," ").trim(),g("pubDate"),q);if(a&&!seen.has(a.url)){seen.add(a.url);out.push(a)}})}
+return fresh(out)}
+let gdLast=0;async function gdGet(u){for(let i=0;i<2;i++){const w=gdLast+5600-Date.now();if(w>0)await new Promise(r=>setTimeout(r,w));gdLast=Date.now();let tx;try{tx=await fget(u)}catch(e){if(i==0&&/429/.test(e.message)){await new Promise(r=>setTimeout(r,6000));continue}throw e}if(tx.trim().startsWith("{"))return JSON.parse(tx);if(i)throw new Error("GDELT: "+tx.replace(/\s+/g," ").slice(0,90))}}
+async function gdelt(q){const u="https://api.gdeltproject.org/api/v2/doc/doc?"+new URLSearchParams({query:q,mode:"ArtList",format:"json",maxrecords:String(Math.max(10,Math.min(S.results_per_query,50))),timespan:Math.max(1,S.lookback_hours)+"h",sort:"HybridRel"});
+const d=await gdGet(u),seen=new Set(),out=[];(d.articles||[]).forEach(r=>{const a=mk(r.title,r.url,"GDELT: "+(r.domain||""),r.seendescription||"",r.seendate||"",q);if(a&&!seen.has(a.url)){seen.add(a.url);out.push(a)}});return fresh(out)}
+const normCh=v=>{let x=v.trim().replace("https://","").replace("http://","");if(x.startsWith("t.me/"))x=x.slice(5);if(x.startsWith("s/"))x=x.slice(2);x=x.split("?")[0].replace(/^[\/ ]+|[\/ ]+$/g,"");if(x.startsWith("@"))x=x.slice(1);return x.split("/")[0]};
+
+async function tgChan(v){const ch=normCh(v);if(!ch)return[];const cut=Date.now()-S.lookback_hours*3600e3,toks=new Set();
+S.keywords.forEach(p=>p.replace(/"/g," ").split(/\s+/).forEach(w=>{w=w.replace(/^[.,:;!?()\[\]{}«»]+|[.,:;!?()\[\]{}«»]+$/g,"").toLowerCase();if(w.length>=3)toks.add(w)}));
+const out=[],seen=new Set();let before=null;
+for(let pg=0;pg<5;pg++){let body;try{body=await fget(`https://t.me/s/${ch}`+(before?`?before=${before}`:""))}catch(e){if(out.length)break;throw new Error(`Telegram @${ch}: ${e.message}`)}
+const doc=new DOMParser().parseFromString(body,"text/html"),ms=doc.querySelectorAll("div.tgme_widget_message");if(!ms.length)break;let oldest=null,reached=false;
+ms.forEach(m=>{const dp=m.getAttribute("data-post")||"",id=parseInt(dp.split("/").pop());if(!isNaN(id))oldest=oldest==null?id:Math.min(oldest,id);
+const tx=[m.querySelector("div.tgme_widget_message_text"),m.querySelector("div.tgme_widget_message_caption")].map(e=>e?e.textContent.replace(/\s+/g," ").trim():"").filter(Boolean).join(" ").trim();if(!tx)return;
+const tm=m.querySelector("time[datetime]"),pd=parseDate(tm&&tm.getAttribute("datetime"));if(pd&&pd.getTime()<cut){reached=true;return}
+if(toks.size&&![...toks].some(w=>tx.toLowerCase().includes(w)))return;const url=dp?"https://t.me/"+dp:"https://t.me/s/"+ch;if(seen.has(url))return;seen.add(url);
+out.push({url,title:tx.slice(0,180)+(tx.length>180?"…":""),source:"@"+ch,snippet:tx.slice(0,1200),published_at:pd?pd.toISOString():"",query:"Telegram: @"+ch})});
+if(reached||oldest==null||oldest<=1)break;before=oldest}
+return out}
+// ---- Telegram бот ----
+const tgText=a=>{const kind=/t\.me|telegram/i.test(a.url+a.source)?"Telegram":/facebook|fb\.com/i.test(a.url+a.source)?"Facebook":/instagram/i.test(a.url+a.source)?"Instagram":"Сайт",src=a.source.startsWith("["+kind+"]")?a.source:`[${kind}] ${a.source}`;
+return[`🔔 <b>${esc(a.title)}</b>`,`📰 ${L()?"Источник":"Манба"}: ${esc(src)}`,a.snippet?esc(a.snippet.slice(0,1000)):"",`🔗 <a href="${esc(a.url)}">${L()?"Открыть источник":"Манба хабарини очиш"}</a>\n${esc(a.url)}`].filter(Boolean).join("\n\n").slice(0,4096)};
+async function sendTg(a){const body=JSON.stringify({chat_id:S.telegram_chat_id,text:tgText(a),parse_mode:"HTML",disable_web_page_preview:false}),url=`https://api.telegram.org/bot${S.telegram_bot_token}/sendMessage`;let d;
+if(NAT){const r=await nhttp("POST",url,body,"application/json");try{d=JSON.parse(r.tx)}catch(e){throw new Error((r.tx||"").slice(0,100))}}else{const r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},signal:tmo(30000),body});d=await r.json().catch(()=>({}))}
+if(!d.ok)throw new Error(d.description||"Telegram хато")}
+// ---- цикл ----
+let tot,nw,sn,gnBad=false,gdFail=0;
+async function go(label,fn,arg,fix,skip){let items;try{items=await fn(arg)}catch(e){log(`${label} хатоси: ${e.message}`);return false}
+if(skip)items=items.filter(i=>!skip(i));const have=new Set(NEWS.map(n=>n.url));let n=0;
+for(const it of items){if(fix)fix(it);if(have.has(it.url))continue;have.add(it.url);it.created=Date.now();it.sent=0;NEWS.unshift(it);n++;log("ЯНГИ: "+it.title);
+if(S.telegram_bot_token&&S.telegram_chat_id){try{await sendTg(it);it.sent=1;sn++}catch(e){log("Telegram хатоси: "+e.message)}}}
+tot+=items.length;nw+=n;NEWS.sort((a,b)=>(parseDate(b.published_at)||b.created)-(parseDate(a.published_at)||a.created));persist();log(`${label}: ${items.length} та натижа`);return true}
+async function cycle(){if(busy)return;busy=true;tot=nw=sn=0;gnBad=false;gdFail=0;paint();NEWS=NEWS.filter(n=>n.created>Date.now()-48*3600e3);
+try{if(!S.keywords.length)log("⚠ Калит сўз йўқ: «Созламалар»да калит сўзларни ёзиб, «Сақлаш»ни босинг");for(const kw of S.keywords){if(stopFlag)break;log("Қидирув: "+kw);if(!gnBad&&(await go("Google News RSS",gnews,kw))===false){gnBad=true;log("Google News бу циклда ўтказиб юборилади")}if(gdFail<2&&(await go("GDELT",gdelt,kw,i=>{i.source="GDELT: "+i.source.replace(/^GDELT: /,"")}))===false)gdFail++}
+if(S.telegram_channels_enabled)for(const c of S.telegram_channels){if(stopFlag)break;await go("Telegram канал "+c,tgChan,c)}
+log(`Топилди: ${tot}; янги: ${nw}; Telegram ботга: ${sn}`)}
+finally{busy=false;persist();paint()}}
+async function startMon(){stopFlag=false;window.Android&&window.Android.setMonitoring&&window.Android.setMonitoring(true);try{wl=await navigator.wakeLock.request("screen")}catch(e){}
+const loop=async()=>{if(stopFlag)return;await cycle();if(stopFlag)return;log(`Кейинги текширув ${S.interval_minutes} дақиқадан кейин`);timer=setTimeout(loop,Math.max(1,S.interval_minutes)*60e3)};timer=1;loop();paint()}
+function stopMon(){stopFlag=true;window.Android&&window.Android.setMonitoring&&window.Android.setMonitoring(false);clearTimeout(timer);timer=null;try{wl&&wl.release()}catch(e){}log("Мониторинг тўхтатилди")}
+// ---- интерфейс ----
+function theme(n){const v=TH[n]||TH.Dark,r=document.documentElement.style;["bg","panel","btn","tx","bt","th","sel"].forEach((k,i)=>r.setProperty("--"+k,v[i]))}
+function build(){const f=$("fm");f.innerHTML="";FD.forEach(([k,ty,u,r])=>{const lb=document.createElement("label"),tx=document.createElement("span");tx.textContent=L()?r:u;let e;
+if(ty=="l"){e=document.createElement("textarea");e.value=(S[k]||[]).join("\n")}else if(ty=="b"){e=document.createElement("input");e.type="checkbox";e.checked=!!S[k];lb.className="c"}
+else if(ty=="th"||ty=="u"){e=document.createElement("select");(ty=="th"?Object.keys(TH):["uz","ru"]).forEach(o=>e.add(new Option(o,o)));e.value=S[k]}
+else{e=document.createElement("input");e.type=ty=="n"?"number":ty=="p"?"password":"text";e.value=S[k]??""}
+e.id="f_"+k;e.oninput=e.onchange=()=>{dirty=true;if(k=="theme_name")theme(e.value)};ty=="b"?lb.append(e,tx):lb.append(tx,e);f.append(lb)})}
+function collect(){const o={...S};FD.forEach(([k,ty])=>{const e=$("f_"+k);o[k]=ty=="l"?e.value.split("\n").map(x=>x.trim()).filter(Boolean):ty=="b"?e.checked:ty=="n"?+e.value||0:e.value});return o}
+function i18n(){[["run","run"],["clr","clr"],["t0","radar"],["t1","set"],["sv","save"],["tt","ttg"],["h_pr","prof"],["l_nosec","nosec"],["ex","exf"],["cp","exc"],["imb","imf"],["ip","imp"]].forEach(([i,k])=>$(i).textContent=t(k));$("flt").placeholder=t("flt");$("mon").textContent=timer?t("stop"):t("mon")}
+let lastSig="";
+function paint(force){i18n();$("run").disabled=busy;$("st").textContent=status;const lg=$("lg"),at=lg.scrollTop+lg.clientHeight>=lg.scrollHeight-8;lg.textContent=LOG.join("\n");if(at)lg.scrollTop=lg.scrollHeight;
+const q=$("flt").value.toLowerCase(),list=NEWS.filter(n=>!q||(n.title+n.source+n.snippet+n.query).toLowerCase().includes(q)).slice(0,300),sig=list.map(n=>n.url).join("|")+q+S.ui_language;if(!force&&sig==lastSig)return;lastSig=sig;
+const box=$("ls");box.innerHTML="";if(!list.length){box.innerHTML=`<div class="card m">${esc(t("none"))}</div>`;return}
+list.forEach(n=>{const c=document.createElement("div");c.className="card";c.innerHTML=`<div class="m">${esc(fmt(n.published_at||new Date(n.created).toISOString()))} · ${esc(n.source)}</div>`;
+const a=document.createElement("a");a.href=n.url;a.target="_blank";a.rel="noopener";a.textContent=n.title;c.append(a);
+if(n.snippet){const d=document.createElement("div");d.className="sn";d.textContent=n.snippet.slice(0,200);c.append(d)}
+const ac=document.createElement("div");ac.className="ac";const ob=document.createElement("button");ob.textContent="↗ "+t("open");ob.onclick=()=>{if(!window.open(n.url,"_blank","noopener"))location.href=n.url};
+const cb=document.createElement("button");cb.className="g";cb.textContent=t("copy");cb.onclick=async()=>{try{await navigator.clipboard.writeText(n.url);cb.textContent="✓"}catch(e){prompt("URL",n.url)}};ac.append(ob,cb);c.append(ac);box.append(c)})}
+function save(){S=collect();persist();dirty=false;theme(S.theme_name);build();paint(true);$("msg").textContent=t("saved")}
+// ---- профил экспорти/импорти ----
+function profileObj(){const s={...collect()};if($("nosec").checked)SECRET.forEach(k=>delete s[k]);return{mediaradar_profile:1,name:s.profile,exported_at:new Date().toISOString(),settings:s}}
+function download(name,text){const b=new Blob([text],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
+function applyProfile(txt){try{const o=JSON.parse(txt),src=o.settings||o;if(typeof src!="object"||Array.isArray(src))throw 0;const n={...S};let c=0;
+for(const k in DEF){if(!(k in src))continue;const d=DEF[k],v=src[k];if(typeof d=="boolean")n[k]=!!v;else if(typeof d=="number")n[k]=+v||d;else if(Array.isArray(d))n[k]=(Array.isArray(v)?v:String(v).split("\n")).map(x=>String(x).trim()).filter(Boolean);else n[k]=String(v);c++}
+if(!c)throw 0;S=n;persist();dirty=false;theme(S.theme_name);build();paint(true);$("pm").textContent="✓ "+c+" "+(L()?"параметров загружено":"параметр юкланди")}catch(e){$("pm").textContent="✗ "+(L()?"Неверный формат профиля (нужен JSON)":"Профил формати нотўғри (JSON керак)")}}
+$("ex").onclick=()=>{const o=profileObj(),tx=JSON.stringify(o,null,2);$("pj").value=tx;const fn="MediaRadar-profil-"+(o.name||"profil").replace(/[^\wа-яёўқғҳ-]+/gi,"_")+".json";window.Android&&window.Android.share?window.Android.share(fn,tx):download(fn,tx);$("pm").textContent=L()?"Файл сохранён (если не скачался — скопируйте текст ниже).":"Файл сақланди (юкланмаса — пастдаги матнни нусхаланг)."};
+$("cp").onclick=async()=>{const tx=JSON.stringify(profileObj(),null,2);$("pj").value=tx;try{await navigator.clipboard.writeText(tx);$("pm").textContent="✓ "+t("exc")}catch(e){$("pj").select();$("pm").textContent=L()?"Выделено — скопируйте вручную":"Белгиланди — қўлда нусхаланг"}};
+$("imb").onclick=()=>$("imf").click();$("imf").onchange=async e=>{const f=e.target.files[0];if(f)applyProfile(await f.text());e.target.value=""};$("ip").onclick=()=>applyProfile($("pj").value);
+// ---- улаш ----
+$("sv").onclick=save;$("run").onclick=async()=>{if(dirty)save();stopFlag=false;await cycle()};
+$("mon").onclick=async()=>{if(dirty)save();timer?stopMon():startMon();paint()};
+$("clr").onclick=()=>{if(confirm(t("sure"))){NEWS=[];persist();paint(true)}};
+$("tt").onclick=async()=>{if(dirty)save();try{await sendTg({title:"MediaRadar тест",url:"https://example.com",source:"Тест",snippet:"Мобил версия уланди."});$("msg").textContent="✓ Telegram OK"}catch(e){$("msg").textContent="✗ "+e.message}};
+
+$("flt").oninput=()=>paint();[0,1].forEach(i=>$("t"+i).onclick=()=>[0,1].forEach(j=>{$("t"+j).classList.toggle("on",i==j);$("s"+j).classList.toggle("on",i==j)}));
+theme(S.theme_name);build();paint(true);
+</script></body></html>
